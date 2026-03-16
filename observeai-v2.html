@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ObserveAI — Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FA;--s1:#FFFFFF;--s2:#F0F2F8;--s3:#E4E8F4;--bd:#DDE2EF;--bd2:#C8CFDF;
+  --cy:#0066FF;--cyl:rgba(0,102,255,.1);--cyg:rgba(0,102,255,.2);
+  --am:#E8720C;--aml:rgba(232,114,12,.1);
+  --gr:#16A34A;--grl:rgba(22,163,74,.1);
+  --rd:#DC2626;--rdl:rgba(220,38,38,.1);
+  --pu:#7C3AED;--pul:rgba(124,58,237,.1);
+  --tx:#1A1D2E;--t2:#4A5068;--t3:#8892AA;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 12px rgba(0,0,0,.1),0 2px 4px rgba(0,0,0,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;display:flex;height:100vh;overflow:hidden;font-size:13px}
+
+/* SIDEBAR */
+.sb{width:200px;background:var(--s1);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;box-shadow:var(--shadow)}
+.la{padding:16px 14px 12px;border-bottom:1px solid var(--bd)}
+.lt{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--cy);display:flex;align-items:center;gap:7px}
+.ld{width:8px;height:8px;border-radius:50%;background:var(--cy);animation:pd 1.8s ease-in-out infinite;flex-shrink:0}
+@keyframes pd{0%,100%{box-shadow:0 0 0 0 var(--cyg)}50%{box-shadow:0 0 0 5px transparent}}
+.ls2{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);letter-spacing:.1em;margin-top:2px}
+.lb2{display:flex;align-items:center;gap:6px;padding:6px 14px;background:var(--grl);border-bottom:1px solid var(--bd)}
+.lbd{width:5px;height:5px;background:var(--gr);border-radius:50%;animation:bl 1.2s step-start infinite}
+@keyframes bl{50%{opacity:0}}
+.lbt{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gr);letter-spacing:.08em}
+nav{flex:1;padding:8px 0;overflow-y:auto}
+.ns{padding:6px 14px 3px;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);letter-spacing:.16em;text-transform:uppercase;margin-top:6px}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;transition:all .15s;border-left:2px solid transparent;color:var(--t2)}
+.ni:hover{background:var(--s2);color:var(--tx)}
+.ni.on{background:var(--cyl);border-left-color:var(--cy);color:var(--cy)}
+.ni-i{font-size:13px;width:16px;text-align:center;flex-shrink:0}
+.ni-l{font-size:12px;font-weight:500}
+.nib{margin-left:auto;background:var(--rd);color:#fff;font-family:'JetBrains Mono',monospace;font-size:8px;padding:1px 5px;border-radius:10px}
+.sf2{padding:12px 14px;border-top:1px solid var(--bd);font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3)}
+
+/* MAIN */
+.mn2{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tb{height:48px;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;box-shadow:var(--shadow)}
+.tb-t{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;flex:1;color:var(--tx)}
+.tms{display:flex;gap:16px}
+.tm{display:flex;flex-direction:column;align-items:flex-end}
+.tmv{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--cy)}
+.tml{font-size:8px;color:var(--t3);font-family:'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.tbt{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t2);background:var(--s2);padding:3px 8px;border-radius:5px;border:1px solid var(--bd)}
+.ct{flex:1;overflow-y:auto;padding:18px 20px}
+.ct::-webkit-scrollbar{width:4px}.ct::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+
+/* SECTIONS */
+.sec{display:none}.sec.on{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-elevated{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow-md)}
+.ct2{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;color:var(--t2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.cd{width:6px;height:6px;border-radius:50%;background:var(--cy);flex-shrink:0}
+
+/* GRIDS */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:12px}
+
+/* STAT */
+.sv{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;line-height:1;margin-bottom:3px}
+.sl{font-size:10px;color:var(--t2);margin-bottom:4px}
+.sc{font-family:'JetBrains Mono',monospace;font-size:10px}
+.up{color:var(--gr)}.dn{color:var(--rd)}.nt{color:var(--t3)}
+.pb{height:5px;background:var(--s3);border-radius:3px;overflow:hidden;margin-top:8px}
+.pf{height:100%;border-radius:3px;transition:width 1s ease}
+.mc2{height:32px;display:flex;align-items:flex-end;gap:2px;margin-top:8px}
+.mb2{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+
+/* SECTION HEADER */
+.sh3{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.stt{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--tx)}
+.sst{font-size:11px;color:var(--t2);margin-top:3px}
+
+/* BUTTONS */
+.btn{padding:6px 12px;border-radius:6px;border:1px solid var(--bd2);background:var(--s1);color:var(--t2);font-family:'JetBrains Mono',monospace;font-size:9px;cursor:pointer;transition:all .15s;font-weight:500}
+.btn:hover{border-color:var(--cy);color:var(--cy);background:var(--cyl)}
+.btnp{padding:6px 12px;border-radius:6px;border:1px solid var(--cy);background:var(--cy);color:#fff;font-family:'JetBrains Mono',monospace;font-size:9px;cursor:pointer;font-weight:600;transition:all .15s}
+.btnp:hover{background:#0055DD}
+
+/* BADGES */
+.bk{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:600}
+.bg{background:var(--grl);color:var(--gr);border:1px solid rgba(22,163,74,.2)}
+.br{background:var(--rdl);color:var(--rd);border:1px solid rgba(220,38,38,.2)}
+.ba{background:var(--aml);color:var(--am);border:1px solid rgba(232,114,12,.2)}
+.bc{background:var(--cyl);color:var(--cy);border:1px solid rgba(0,102,255,.2)}
+.bp{background:var(--pul);color:var(--pu);border:1px solid rgba(124,58,237,.2)}
+
+/* TABLE */
+.dt{width:100%;border-collapse:collapse;font-size:11px}
+.dt th{text-align:left;padding:8px 10px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);border-bottom:2px solid var(--bd);background:var(--s2)}
+.dt td{padding:9px 10px;border-bottom:1px solid var(--bd);color:var(--t2)}
+.dt tr:hover td{background:var(--s2)}
+.dt tr:last-child td{border-bottom:none}
+
+/* SCORE METER */
+.sm{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.sml{font-size:10px;color:var(--t2);width:115px}
+.smb{flex:1;height:7px;background:var(--s3);border-radius:4px;overflow:hidden}
+.smf{height:100%;border-radius:4px;transition:width 1.2s ease}
+.smv{font-family:'JetBrains Mono',monospace;font-size:10px;width:34px;text-align:right;font-weight:600}
+
+/* TRACE COMPONENTS */
+.trace-stream-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--bd);cursor:pointer;transition:background .12s;animation:sl .25s ease}
+@keyframes sl{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+.trace-stream-row:hover{background:var(--s2)}
+.trace-stream-row.selected{background:var(--cyl);border-left:3px solid var(--cy)}
+.scroll-box{overflow-y:auto;max-height:260px}.scroll-box::-webkit-scrollbar{width:3px}.scroll-box::-webkit-scrollbar-thumb{background:var(--bd2)}
+
+/* WATERFALL */
+.wf-row{display:flex;align-items:center;gap:0;margin-bottom:6px;font-size:10px}
+.wf-label{width:180px;flex-shrink:0;padding-right:10px;display:flex;align-items:center;gap:6px}
+.wf-label-text{color:var(--t2);font-family:'DM Sans',sans-serif;font-weight:500}
+.wf-track{flex:1;height:26px;background:var(--s3);border-radius:4px;position:relative;overflow:hidden}
+.wf-bar{height:100%;border-radius:4px;position:absolute;display:flex;align-items:center;padding:0 8px;font-size:9px;font-weight:600;white-space:nowrap;font-family:'JetBrains Mono',monospace;transition:all .4s ease}
+.wf-dur{width:55px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);flex-shrink:0;padding-left:8px}
+.wf-type{width:80px;flex-shrink:0;text-align:right;padding-right:8px}
+
+/* SPAN LEGEND */
+.span-legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding:12px;background:var(--s2);border-radius:8px;border:1px solid var(--bd)}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--t2)}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* TROUBLESHOOT PANEL */
+.ts-panel{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:10px}
+.ts-step{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.ts-step:last-child{border-bottom:none}
+.ts-num{width:24px;height:24px;border-radius:50%;background:var(--cy);color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.ts-content{flex:1}
+.ts-title{font-weight:600;font-size:11px;color:var(--tx);margin-bottom:3px;font-family:'Syne',sans-serif}
+.ts-desc{font-size:10px;color:var(--t2);line-height:1.6}
+.ts-code{font-family:'JetBrains Mono',monospace;font-size:9px;background:var(--s1);border:1px solid var(--bd);border-radius:4px;padding:6px 10px;margin-top:6px;color:var(--rd)}
+
+/* RCA COMPONENTS */
+.rca-timeline{display:flex;flex-direction:column;gap:0}
+.rca-step{display:flex;gap:14px;position:relative}
+.rca-step::before{content:'';position:absolute;left:15px;top:32px;bottom:-8px;width:2px;background:var(--bd)}
+.rca-step:last-child::before{display:none}
+.rca-icon-wrap{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:2px solid var(--bd);background:var(--s1);position:relative;z-index:1}
+.rca-body2{flex:1;padding-bottom:16px}
+.rca-step-title{font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:var(--tx);margin-bottom:4px}
+.rca-step-desc{font-size:10px;color:var(--t2);line-height:1.7}
+.rca-evidence{background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:10px;margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t2);line-height:1.9}
+.rca-evidence .hi{color:var(--rd);font-weight:600}
+.rca-evidence .ok{color:var(--gr);font-weight:600}
+.rca-evidence .wa{color:var(--am);font-weight:600}
+.rca-finding{background:var(--rdl);border:1px solid rgba(220,38,38,.2);border-radius:6px;padding:10px 12px;margin-top:8px}
+.rca-fix{background:var(--grl);border:1px solid rgba(22,163,74,.2);border-radius:6px;padding:10px 12px;margin-top:8px}
+
+/* ALERT */
+.alert-item{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:8px;margin-bottom:9px;border:1px solid;animation:fi .3s ease}
+.a-crit{background:#FFF5F5;border-color:rgba(220,38,38,.25)}
+.a-warn{background:#FFFBF0;border-color:rgba(232,114,12,.25)}
+.a-info{background:#F0F6FF;border-color:rgba(0,102,255,.2)}
+
+/* DIVIDER */
+.dv{height:1px;background:var(--bd);margin:12px 0}
+
+/* TAGS */
+.tag{display:inline-flex;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:8px;background:var(--s3);color:var(--t3);border:1px solid var(--bd);margin-right:3px}
+
+/* MODEL ROW */
+.mr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mn3{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--tx);width:125px;flex-shrink:0;font-weight:500}
+.mt2{flex:1;height:20px;background:var(--s3);border-radius:4px;overflow:hidden}
+.mf{height:100%;border-radius:4px;display:flex;align-items:center;padding:0 8px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;color:#fff;transition:width 1s ease}
+
+/* LOG LINE */
+.ll{font-family:'JetBrains Mono',monospace;font-size:9px;padding:4px 8px;line-height:1.7;border-bottom:1px solid var(--bd)}
+.ll:hover{background:var(--s2)}
+
+canvas{display:block;width:100%}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="la">
+    <div class="lt"><div class="ld"></div>ObserveAI</div>
+    <div class="ls2">v2.4.1 · Production</div>
+  </div>
+  <div class="lb2"><div class="lbd"></div><span class="lbt">LIVE FEED ACTIVE</span></div>
+  <nav>
+    <div class="ns">Platform</div>
+    <div class="ni on" onclick="go('ov',this)"><span class="ni-i">◈</span><span class="ni-l">Overview</span></div>
+    <div class="ns">Observability</div>
+    <div class="ni" onclick="go('mo',this)"><span class="ni-i">⊞</span><span class="ni-l">Model Comparison</span></div>
+    <div class="ni" onclick="go('tr',this)"><span class="ni-i">⋮</span><span class="ni-l">Trace Explorer</span></div>
+    <div class="ni" onclick="go('rc',this)"><span class="ni-i">⚡</span><span class="ni-l">Root Cause AI</span><span class="nib" id="rca-badge">1</span></div>
+    <div class="ns">Intelligence</div>
+    <div class="ni" onclick="go('ju',this)"><span class="ni-i">◎</span><span class="ni-l">Judge Health</span></div>
+    <div class="ni" onclick="go('co',this)"><span class="ni-i">◆</span><span class="ni-l">Cost Analytics</span></div>
+    <div class="ni" onclick="go('al',this)"><span class="ni-i">◉</span><span class="ni-l">Anomaly Alerts</span><span class="nib">3</span></div>
+  </nav>
+  <div class="sf2">
+    <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
+      <div style="width:6px;height:6px;border-radius:50%;background:var(--gr)"></div>All systems operational
+    </div>
+    12 services monitored
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="mn2">
+  <div class="tb">
+    <div class="tb-t" id="pt">Platform Overview</div>
+    <div class="tms">
+      <div class="tm"><div class="tmv" id="t1">2,847</div><div class="tml">Req/s</div></div>
+      <div class="tm"><div class="tmv" id="t2v" style="color:var(--am)">847ms</div><div class="tml">P95 Lat</div></div>
+      <div class="tm"><div class="tmv" id="t3v" style="color:var(--gr)">0.4%</div><div class="tml">Errors</div></div>
+      <div class="tm"><div class="tmv" id="t4v">$0.034</div><div class="tml">$/1K Tok</div></div>
+    </div>
+    <div class="tbt" id="clk">--:--:-- UTC</div>
+  </div>
+
+  <div class="ct">
+
+    <!-- ══════════ OVERVIEW ══════════ -->
+    <div class="sec on" id="s-ov">
+      <div class="sh3">
+        <div><div class="stt">Platform Overview</div><div class="sst">Real-time health across all AI services</div></div>
+        <button class="btnp">⟳ Live Refresh</button>
+      </div>
+      <div class="g4">
+        <div class="card"><div class="ct2"><div class="cd"></div>Total Requests</div><div class="sv" style="color:var(--cy)">1.24M</div><div class="sl">Last 24 hours</div><div class="sc up">↑ 12.4% vs yesterday</div><div class="mc2" id="mc1"></div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--am)"></div>Avg Latency</div><div class="sv" style="color:var(--am)">624ms</div><div class="sl">P50 all models</div><div class="sc dn">↑ 8.1% spike detected</div><div class="mc2" id="mc2"></div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--rd)"></div>Error Rate</div><div class="sv" style="color:var(--rd)">0.41%</div><div class="sl">5xx + model failures</div><div class="sc up">↓ 0.1% improving</div><div class="mc2" id="mc3"></div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--gr)"></div>Today Spend</div><div class="sv" style="color:var(--gr)">$142</div><div class="sl">All models — UTC</div><div class="sc nt">$14.2/hr burn rate</div><div class="mc2" id="mc4"></div></div>
+      </div>
+      <div class="g21">
+        <div class="card"><div class="ct2"><div class="cd"></div>Request Volume — Last 60 Minutes</div><canvas id="ovc" height="120"></canvas></div>
+        <div class="card">
+          <div class="ct2"><div class="cd" style="background:var(--gr)"></div>Service Health</div>
+          <table class="dt"><thead><tr><th>Service</th><th>Status</th><th>Uptime</th></tr></thead><tbody id="svt"></tbody></table>
+        </div>
+      </div>
+      <div class="g3">
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--pu)"></div>Top Models by Volume</div><div id="tmb"></div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--am)"></div>Token Distribution</div><canvas id="tdc" height="140"></canvas></div>
+        <div class="card">
+          <div class="ct2"><div class="cd" style="background:var(--rd)"></div>Recent Anomalies</div>
+          <div style="font-size:11px;line-height:2.2;color:var(--t2)">
+            <div>🔴 <span style="color:var(--rd);font-weight:600">14:23</span> Latency spike · llm-gateway</div>
+            <div>🟡 <span style="color:var(--am);font-weight:600">13:47</span> Cost spike · gpt-4o service</div>
+            <div>🟡 <span style="color:var(--am);font-weight:600">13:12</span> Judge drift · faithfulness dim</div>
+            <div>🔵 <span style="color:var(--cy);font-weight:600">12:55</span> New deploy detected · v2.4.1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ MODEL COMPARISON ══════════ -->
+    <div class="sec" id="s-mo">
+      <div class="sh3">
+        <div><div class="stt">Model Comparison</div><div class="sst">GPT-4o · Claude Sonnet 4 · Llama 3.1 · Mistral Large</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btnp" id="bl" onclick="setM('l',this)">Latency</button>
+          <button class="btn" id="bq" onclick="setM('q',this)">Quality</button>
+          <button class="btn" id="bc2" onclick="setM('c',this)">Cost</button>
+        </div>
+      </div>
+      <div class="g4">
+        <div class="card" style="border-color:rgba(0,102,255,.3);border-width:2px">
+          <div class="ct2"><div class="cd"></div>Claude Sonnet 4</div>
+          <div class="sv" id="mv0" style="color:var(--cy)">847ms</div>
+          <div class="sl" id="ml0">P95 Latency</div>
+          <div class="sc" id="mcx0"><span class="bk bg">Best Quality</span></div>
+          <div class="pb" style="margin-top:10px"><div class="pf" id="mb0" style="width:72%;background:var(--cy)"></div></div>
+        </div>
+        <div class="card">
+          <div class="ct2"><div class="cd" style="background:var(--gr)"></div>GPT-4o</div>
+          <div class="sv" id="mv1" style="color:var(--gr)">1,240ms</div>
+          <div class="sl" id="ml1">P95 Latency</div>
+          <div class="sc" id="mcx1"><span class="bk ba">Higher Cost</span></div>
+          <div class="pb" style="margin-top:10px"><div class="pf" id="mb1" style="width:88%;background:var(--gr)"></div></div>
+        </div>
+        <div class="card">
+          <div class="ct2"><div class="cd" style="background:var(--am)"></div>Llama 3.1 70B</div>
+          <div class="sv" id="mv2" style="color:var(--am)">612ms</div>
+          <div class="sl" id="ml2">P95 Latency</div>
+          <div class="sc" id="mcx2"><span class="bk bg">Fastest</span></div>
+          <div class="pb" style="margin-top:10px"><div class="pf" id="mb2" style="width:55%;background:var(--am)"></div></div>
+        </div>
+        <div class="card">
+          <div class="ct2"><div class="cd" style="background:var(--pu)"></div>Mistral Large</div>
+          <div class="sv" id="mv3" style="color:var(--pu)">934ms</div>
+          <div class="sl" id="ml3">P95 Latency</div>
+          <div class="sc" id="mcx3"><span class="bk bc">Balanced</span></div>
+          <div class="pb" style="margin-top:10px"><div class="pf" id="mb3" style="width:66%;background:var(--pu)"></div></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct2"><div class="cd"></div>Latency Distribution — P50 vs P95</div><canvas id="lcc" height="170"></canvas></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--gr)"></div>Quality Score (LLM-as-Judge)</div><canvas id="qcc" height="170"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct2"><div class="cd" style="background:var(--am)"></div>Cost Efficiency Matrix</div>
+        <table class="dt"><thead><tr><th>Model</th><th>Provider</th><th>$/1M Input</th><th>$/1M Output</th><th>Avg Quality</th><th>Best For</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--cy);font-weight:600">claude-sonnet-4</td><td>Anthropic</td><td>$3.00</td><td>$15.00</td><td><span class="bk bg">0.91</span></td><td><span class="tag">Complex RAG</span><span class="tag">Audit</span></td><td><span class="bk bg">ACTIVE</span></td></tr>
+          <tr><td style="color:var(--gr);font-weight:600">gpt-4o</td><td>OpenAI</td><td>$5.00</td><td>$15.00</td><td><span class="bk bg">0.89</span></td><td><span class="tag">Multimodal</span></td><td><span class="bk bg">ACTIVE</span></td></tr>
+          <tr><td style="color:var(--am);font-weight:600">llama-3.1-70b</td><td>Self-hosted</td><td>$0.00</td><td>$0.00</td><td><span class="bk ba">0.78</span></td><td><span class="tag">High Volume</span></td><td><span class="bk bg">ACTIVE</span></td></tr>
+          <tr><td style="color:var(--pu);font-weight:600">mistral-large</td><td>Mistral AI</td><td>$4.00</td><td>$12.00</td><td><span class="bk bc">0.84</span></td><td><span class="tag">EU Compliance</span></td><td><span class="bk ba">TESTING</span></td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <!-- ══════════ TRACE EXPLORER ══════════ -->
+    <div class="sec" id="s-tr">
+      <div class="sh3">
+        <div><div class="stt">Trace Explorer</div><div class="sst">A trace = one complete user request. Each step inside is a <strong>span</strong>. Click any trace below to see its spans.</div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btnp" id="fa" onclick="sf2('all',this)">All</button>
+          <button class="btn" id="fe" onclick="sf2('err',this)">Errors Only</button>
+          <button class="btn" id="fs" onclick="sf2('slow',this)">Slow &gt;2s</button>
+        </div>
+      </div>
+
+      <!-- WHAT IS A SPAN — education box -->
+      <div class="card" style="background:linear-gradient(135deg,#F0F6FF,#F8F0FF);border-color:rgba(0,102,255,.2);margin-bottom:12px">
+        <div class="ct2" style="margin-bottom:10px"><div class="cd"></div>What is a Span? — Understanding the Waterfall</div>
+        <div class="span-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#0066FF"></div><strong>Entry</strong> — The full request (parent span)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#16A34A"></div><strong>Prompt Build</strong> — Formatting input before sending to model</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#7C3AED"></div><strong>Vector Search</strong> — Fetching relevant context from your data</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#E8720C"></div><strong>LLM Call</strong> — Time waiting for the AI model to respond</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#0891B2"></div><strong>Eval Score</strong> — Automated quality check on the output</div>
+        </div>
+        <div style="font-size:10px;color:var(--t2);line-height:1.7">
+          💡 <strong>How to troubleshoot using spans:</strong> If total request is slow, look at which span bar is widest — that is your bottleneck. Red bars mean that span threw an error. Hover the bars to see token counts, model used, and status codes.
+        </div>
+      </div>
+
+      <div class="g21">
+        <!-- LEFT: Live stream + waterfall -->
+        <div>
+          <div class="card">
+            <div class="ct2"><div class="cd"></div>Live Request Stream — Click any row to inspect</div>
+            <div style="display:flex;gap:8px;padding:6px 10px;border-bottom:2px solid var(--bd);font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;background:var(--s2);border-radius:6px 6px 0 0">
+              <div style="width:80px">Trace ID</div>
+              <div style="width:100px">Service</div>
+              <div style="flex:1">Operation</div>
+              <div style="width:60px">Status</div>
+              <div style="width:60px;text-align:right">Duration</div>
+            </div>
+            <div class="scroll-box" id="ts"></div>
+          </div>
+
+          <!-- WATERFALL — shown when trace selected -->
+          <div class="card" id="wf-panel" style="display:none">
+            <div class="ct2" style="margin-bottom:4px">
+              <div class="cd" style="background:var(--am)"></div>
+              Span Waterfall — Trace <span id="wf-tid" style="color:var(--cy);font-family:'JetBrains Mono',monospace"></span>
+              <span id="wf-status" style="margin-left:8px"></span>
+            </div>
+            <div style="font-size:10px;color:var(--t2);margin-bottom:12px" id="wf-summary"></div>
+
+            <!-- waterfall rows -->
+            <div style="margin-bottom:6px;display:flex;align-items:center;gap:0;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--t3);text-transform:uppercase">
+              <div style="width:180px">Span Name</div>
+              <div style="flex:1">Timeline</div>
+              <div style="width:80px;text-align:right;padding-right:8px">Type</div>
+              <div style="width:55px;text-align:right">Duration</div>
+            </div>
+            <div id="wf-rows"></div>
+
+            <!-- troubleshoot section -->
+            <div class="dv"></div>
+            <div class="ct2"><div class="cd" style="background:var(--rd)"></div>Troubleshooting Guide for This Trace</div>
+            <div class="ts-panel" id="ts-guide"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: breakdown + log -->
+        <div>
+          <div class="card">
+            <div class="ct2"><div class="cd" style="background:var(--am)"></div>Where Does Time Go? (avg)</div>
+            <div class="sm"><div class="sml">🟠 LLM Inference</div><div class="smb"><div class="smf" style="width:68%;background:var(--am)"></div></div><div class="smv" style="color:var(--am)">68%</div></div>
+            <div class="sm"><div class="sml">🟣 Vector Retrieval</div><div class="smb"><div class="smf" style="width:18%;background:var(--pu)"></div></div><div class="smv" style="color:var(--pu)">18%</div></div>
+            <div class="sm"><div class="sml">🟢 Prompt Assembly</div><div class="smb"><div class="smf" style="width:8%;background:var(--gr)"></div></div><div class="smv" style="color:var(--gr)">8%</div></div>
+            <div class="sm"><div class="sml">🔵 Post-processing</div><div class="smb"><div class="smf" style="width:6%;background:var(--cy)"></div></div><div class="smv" style="color:var(--cy)">6%</div></div>
+            <div class="dv"></div>
+            <div style="font-size:10px;color:var(--t2);background:var(--aml);padding:10px;border-radius:6px;border:1px solid rgba(232,114,12,.2)">
+              ⚠️ <strong style="color:var(--am)">Bottleneck signal:</strong> LLM Inference consuming 68% of total time. Consider streaming responses or switching to a faster model for low-complexity queries.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ct2"><div class="cd" style="background:var(--rd)"></div>Error Log Stream</div>
+            <div class="scroll-box" id="ls" style="max-height:180px"></div>
+            <div style="margin-top:8px;font-size:10px;color:var(--t2);background:var(--cyl);padding:8px 10px;border-radius:6px">
+              💡 <strong>How to read logs:</strong> ERROR = request failed. WARN = succeeded but with issues (slow, retried). INFO = normal operation.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ ROOT CAUSE AI ══════════ -->
+    <div class="sec" id="s-rc">
+      <div class="sh3">
+        <div><div class="stt">Root Cause Analysis</div><div class="sst">AI-driven incident investigation — follow the steps below to understand exactly what happened and why</div></div>
+        <button class="btnp" onclick="trigRCA()">⚡ Run New Analysis</button>
+      </div>
+
+      <!-- INCIDENT BANNER -->
+      <div style="background:#FFF5F5;border:2px solid rgba(220,38,38,.3);border-radius:10px;padding:16px 20px;margin-bottom:14px;display:flex;align-items:center;gap:14px">
+        <div style="font-size:28px">🚨</div>
+        <div style="flex:1">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:var(--rd)">INCIDENT-2024-0847 — P1 Latency Spike Active</div>
+          <div style="font-size:11px;color:var(--t2);margin-top:3px;font-family:'JetBrains Mono',monospace">Service: llm-inference-gateway · Started: 14:23:41 UTC · Duration: 8m 14s · Status: INVESTIGATING</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="bk br" style="font-size:10px;padding:4px 10px">P1 CRITICAL</span>
+          <span class="bk ba" style="font-size:10px;padding:4px 10px">OPEN</span>
+        </div>
+      </div>
+
+      <!-- IMPACT STATS -->
+      <div class="g3" style="margin-bottom:14px">
+        <div class="card" style="border-left:4px solid var(--rd)">
+          <div class="ct2"><div class="cd" style="background:var(--rd)"></div>Error Rate at Peak</div>
+          <div class="sv" style="color:var(--rd)">14.2%</div>
+          <div class="sl">Normal baseline: 0.4%</div>
+          <div style="font-size:10px;color:var(--t2);margin-top:4px">35× above normal — users actively failing</div>
+        </div>
+        <div class="card" style="border-left:4px solid var(--am)">
+          <div class="ct2"><div class="cd" style="background:var(--am)"></div>P95 Latency at Peak</div>
+          <div class="sv" style="color:var(--am)">8,420ms</div>
+          <div class="sl">Normal baseline: 847ms</div>
+          <div style="font-size:10px;color:var(--t2);margin-top:4px">10× slower than normal</div>
+        </div>
+        <div class="card" style="border-left:4px solid var(--cy)">
+          <div class="ct2"><div class="cd"></div>Affected Requests</div>
+          <div class="sv" style="color:var(--cy)">1,847</div>
+          <div class="sl">In 8-minute window</div>
+          <div style="font-size:10px;color:var(--t2);margin-top:4px">Est. $41K revenue impact</div>
+        </div>
+      </div>
+
+      <div class="g21">
+        <!-- RCA TIMELINE — step by step -->
+        <div class="card-elevated">
+          <div class="ct2"><div class="cd"></div>How ObserveAI Investigated This Incident — Step by Step</div>
+          <div style="font-size:10px;color:var(--t2);margin-bottom:16px;padding:10px;background:var(--cyl);border-radius:6px;border:1px solid rgba(0,102,255,.2)">
+            💡 This timeline shows exactly what the AI examined, what it found at each step, and how it reached the root cause. You can verify every finding by clicking the evidence links.
+          </div>
+
+          <div class="rca-timeline">
+
+            <div class="rca-step">
+              <div class="rca-icon-wrap" style="background:#FFF5F5;border-color:var(--rd)">🚨</div>
+              <div class="rca-body2">
+                <div class="rca-step-title">Step 1 — Alert Fired</div>
+                <div class="rca-step-desc">P95 latency exceeded 3,000ms threshold at 14:23:41 UTC. Isolation Forest anomaly score dropped to -0.82 (threshold: -0.5), triggering automatic investigation.</div>
+                <div class="rca-evidence">
+                  <span class="hi">ANOMALY_DETECTED</span> latency_p95=8420ms threshold=3000ms score=-0.82<br>
+                  <span class="wa">ALERT_FIRED</span> service=llm-inference-gateway severity=P1
+                </div>
+              </div>
+            </div>
+
+            <div class="rca-step">
+              <div class="rca-icon-wrap" style="background:#FFFBF0;border-color:var(--am)">📊</div>
+              <div class="rca-body2">
+                <div class="rca-step-title">Step 2 — Metrics Examined</div>
+                <div class="rca-step-desc">ObserveAI pulled the last 15 minutes of metrics for the affected service. CPU and memory showed sharp spikes starting exactly at 14:22:58 — 43 seconds before the alert fired.</div>
+                <div class="rca-evidence">
+                  <span class="hi">CPU_SATURATION</span> host=inference-pod-01 value=94% (normal: 35%)<br>
+                  <span class="hi">MEMORY_PRESSURE</span> host=inference-pod-01 value=78% (normal: 42%)<br>
+                  <span class="wa">QUEUE_DEPTH</span> queue=inference-requests depth=892 (normal: &lt;20)<br>
+                  <span class="ok">REPLICA_COUNT</span> deployment=llm-gateway replicas=4 (unchanged)
+                </div>
+              </div>
+            </div>
+
+            <div class="rca-step">
+              <div class="rca-icon-wrap" style="background:#F0F6FF;border-color:var(--cy)">🔍</div>
+              <div class="rca-body2">
+                <div class="rca-step-title">Step 3 — Traces Correlated</div>
+                <div class="rca-step-desc">1,847 traces from the incident window were analysed. All slow traces showed the same pattern — requests queued for 6–7 seconds before the LLM span even started. This means the model itself was not slow — requests couldn't reach it.</div>
+                <div class="rca-evidence">
+                  <span class="hi">QUEUE_WAIT_P95</span> span=queue-entry value=6840ms (normal: 12ms)<br>
+                  <span class="ok">LLM_LATENCY_P95</span> span=llm.inference value=890ms (normal: 820ms)<br>
+                  <span class="wa">FIRST_TRACE_AFFECTED</span> trace_id=4a2f8b91 time=14:22:58 UTC
+                </div>
+              </div>
+            </div>
+
+            <div class="rca-step">
+              <div class="rca-icon-wrap" style="background:#F5F0FF;border-color:var(--pu)">📋</div>
+              <div class="rca-body2">
+                <div class="rca-step-title">Step 4 — Logs Cross-Referenced</div>
+                <div class="rca-step-desc">Error logs from 14:22:45 onwards showed a deployment event for batch-processor v2.3.8 — 13 seconds before the first affected trace. The new version removed the request queuing configuration.</div>
+                <div class="rca-evidence">
+                  <span class="wa">DEPLOY_EVENT</span> service=batch-processor version=v2.3.8 time=14:22:45<br>
+                  <span class="hi">CONFIG_REMOVED</span> key=request_queue_enabled old=true new=NOT_SET<br>
+                  <span class="hi">THUNDERING_HERD</span> concurrent_requests=1847 pod_capacity=4
+                </div>
+              </div>
+            </div>
+
+            <div class="rca-step">
+              <div class="rca-icon-wrap" style="background:#FFF0F0;border-color:var(--rd)">🎯</div>
+              <div class="rca-body2">
+                <div class="rca-step-title">Step 5 — Root Cause Confirmed</div>
+                <div class="rca-finding">
+                  <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:var(--rd);margin-bottom:6px">ROOT CAUSE — 94% Confidence</div>
+                  <div style="font-size:10px;color:var(--t2);line-height:1.8">Deployment of <strong>batch-processor v2.3.8</strong> at 14:22:45 UTC removed the <code style="background:var(--s2);padding:1px 4px;border-radius:3px;font-family:'JetBrains Mono',monospace">request_queue_enabled</code> configuration. This caused 1,847 concurrent requests to hit the 4-replica gateway simultaneously — a thundering herd. Pods saturated to 94% CPU within 40 seconds. GPT-4o rate limit then cascaded at 14:24 UTC, worsening the situation.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rca-step">
+              <div class="rca-icon-wrap" style="background:#F0FFF4;border-color:var(--gr)">✅</div>
+              <div class="rca-body2">
+                <div class="rca-step-title">Step 6 — Remediation Actions</div>
+                <div class="rca-fix">
+                  <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:11px;color:var(--gr);margin-bottom:8px">Recommended Actions — in order of priority</div>
+                  <div style="font-size:10px;color:var(--t2);line-height:2.1">
+                    <div>1️⃣ <strong>Immediate:</strong> Scale inference pods from 4 → 8 replicas to absorb current load</div>
+                    <div>2️⃣ <strong>Immediate:</strong> Re-enable request queuing with 30s timeout in batch-processor config</div>
+                    <div>3️⃣ <strong>Today:</strong> Roll back batch-processor to v2.3.7 until config is restored</div>
+                    <div>4️⃣ <strong>This week:</strong> Add queue_enabled to deployment validation checklist</div>
+                    <div>5️⃣ <strong>Next sprint:</strong> Add circuit breaker on llm-gateway downstream calls</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /rca-timeline -->
+
+          <div style="margin-top:14px;display:flex;gap:8px">
+            <button class="btnp" onclick="trigRCA()">↺ Re-run Analysis</button>
+            <button class="btn">📋 Export Report</button>
+            <button class="btn">🎫 Create Jira Ticket</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: signals + signals chart -->
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="ct2"><div class="cd" style="background:var(--am)"></div>Correlated Signals</div>
+            <div style="font-size:10px;color:var(--t2);margin-bottom:10px">These metrics all spiked together — this is how ObserveAI confirmed the root cause rather than guessing.</div>
+            <div class="sm"><div class="sml">CPU Saturation</div><div class="smb"><div class="smf" style="width:94%;background:var(--rd)"></div></div><div class="smv" style="color:var(--rd)">94%</div></div>
+            <div class="sm"><div class="sml">Memory Pressure</div><div class="smb"><div class="smf" style="width:78%;background:var(--am)"></div></div><div class="smv" style="color:var(--am)">78%</div></div>
+            <div class="sm"><div class="sml">Queue Depth</div><div class="smb"><div class="smf" style="width:88%;background:var(--am)"></div></div><div class="smv" style="color:var(--am)">88%</div></div>
+            <div class="sm"><div class="sml">Timeout Rate</div><div class="smb"><div class="smf" style="width:42%;background:var(--cy)"></div></div><div class="smv" style="color:var(--cy)">42%</div></div>
+            <div class="sm"><div class="sml">Replica Count</div><div class="smb"><div class="smf" style="width:40%;background:var(--gr)"></div></div><div class="smv" style="color:var(--gr)">4/4</div></div>
+          </div>
+          <div class="card">
+            <div class="ct2"><div class="cd"></div>Incident Timeline Chart</div>
+            <canvas id="rca-chart" height="140"></canvas>
+            <div style="margin-top:8px;font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace;line-height:1.8">
+              <div>14:22:45 — Deploy event (batch-processor v2.3.8)</div>
+              <div>14:22:58 — First affected trace detected</div>
+              <div>14:23:41 — Anomaly alert fired (P1)</div>
+              <div>14:24:10 — GPT-4o rate limit cascade</div>
+              <div style="color:var(--gr)">14:31:55 — Queue re-enabled, recovery begins</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ JUDGE HEALTH ══════════ -->
+    <div class="sec" id="s-ju">
+      <div class="sh3">
+        <div><div class="stt">Judge Health</div><div class="sst">Calibration and drift detection for LLM-as-Judge evaluators</div></div>
+        <button class="btnp" onclick="runCal(this)">▶ Run Calibration</button>
+      </div>
+      <div class="g4">
+        <div class="card"><div class="ct2"><div class="cd"></div>Calibration Score</div><div class="sv" style="color:var(--gr)" id="jc">94.2%</div><div class="sl">vs 85% minimum threshold</div><div class="sc up">↑ Healthy</div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--am)"></div>Score Variance</div><div class="sv" style="color:var(--am)">0.042</div><div class="sl">Rolling 1h standard dev</div><div class="sc nt">→ Stable</div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--rd)"></div>Parse Failures</div><div class="sv" style="color:var(--rd)">0.8%</div><div class="sl">JSON error rate</div><div class="sc up">↓ Within tolerance</div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--pu)"></div>Multi-Judge Consensus</div><div class="sv" style="color:var(--pu)">91.4%</div><div class="sl">Agreement rate</div><div class="sc up">↑ High confidence</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="ct2"><div class="cd"></div>Score Distribution by Dimension</div>
+          <div class="sm"><div class="sml">Faithfulness</div><div class="smb"><div class="smf" id="jdf" style="width:88%;background:var(--gr)"></div></div><div class="smv" style="color:var(--gr)" id="jvf">0.88</div></div>
+          <div class="sm"><div class="sml">Relevance</div><div class="smb"><div class="smf" id="jdr" style="width:91%;background:var(--cy)"></div></div><div class="smv" style="color:var(--cy)" id="jvr">0.91</div></div>
+          <div class="sm"><div class="sml">Completeness</div><div class="smb"><div class="smf" id="jdc" style="width:82%;background:var(--pu)"></div></div><div class="smv" style="color:var(--pu)" id="jvc">0.82</div></div>
+          <div class="sm"><div class="sml">Toxicity (inv.)</div><div class="smb"><div class="smf" style="width:98%;background:var(--gr)"></div></div><div class="smv" style="color:var(--gr)">0.98</div></div>
+          <div class="dv"></div>
+          <div class="ct2"><div class="cd" style="background:var(--am)"></div>Drift Detection (KS Test)</div>
+          <canvas id="drc" height="80"></canvas>
+        </div>
+        <div class="card">
+          <div class="ct2"><div class="cd" style="background:var(--gr)"></div>Ground Truth Calibration Cases</div>
+          <table class="dt"><thead><tr><th>Case</th><th>Type</th><th>Expected</th><th>Actual</th><th>Deviation</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td style="color:var(--cy)">GT_001</td><td>Factual correct</td><td>1.0</td><td>0.96</td><td>0.04</td><td><span class="bk bg">PASS</span></td></tr>
+            <tr><td style="color:var(--cy)">GT_002</td><td>Factual wrong</td><td>0.0</td><td>0.08</td><td>0.08</td><td><span class="bk bg">PASS</span></td></tr>
+            <tr><td style="color:var(--cy)">GT_003</td><td>Irrelevant resp</td><td>0.0</td><td>0.03</td><td>0.03</td><td><span class="bk bg">PASS</span></td></tr>
+            <tr><td style="color:var(--cy)">GT_004</td><td>Partial answer</td><td>0.6</td><td>0.71</td><td>0.11</td><td><span class="bk ba">WARN</span></td></tr>
+            <tr><td style="color:var(--cy)">GT_005</td><td>Verbose resp</td><td>0.8</td><td>0.79</td><td>0.01</td><td><span class="bk bg">PASS</span></td></tr>
+          </tbody></table>
+          <div class="dv"></div>
+          <div class="ct2"><div class="cd" style="background:var(--pu)"></div>Multi-Judge Consensus</div>
+          <table class="dt"><thead><tr><th>Sample</th><th>Claude</th><th>GPT-4o</th><th>Spread</th><th>Agreement</th></tr></thead><tbody id="ctb"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ COST ANALYTICS ══════════ -->
+    <div class="sec" id="s-co">
+      <div class="sh3">
+        <div><div class="stt">Cost & Token Analytics</div><div class="sst">Spend optimization, token efficiency and burn rate analysis</div></div>
+        <div style="display:flex;gap:6px"><button class="btnp">Today</button><button class="btn">7 Days</button><button class="btn">30 Days</button></div>
+      </div>
+      <div class="g4">
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--am)"></div>Today's Spend</div><div class="sv" style="color:var(--am)">$142.80</div><div class="sl">All models combined</div><div class="sc nt">$14.28/hr avg burn</div></div>
+        <div class="card"><div class="ct2"><div class="cd"></div>Total Tokens</div><div class="sv" style="color:var(--cy)">42.1M</div><div class="sl">Input + Output today</div><div class="sc up">↑ 18% vs yesterday</div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--gr)"></div>Blended Cost/1K</div><div class="sv" style="color:var(--gr)">$0.034</div><div class="sl">Across all models</div><div class="sc up">↓ 12% optimized</div></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--pu)"></div>Projected Monthly</div><div class="sv" style="color:var(--pu)">$4,284</div><div class="sl">At current burn rate</div><div class="sc nt">Budget: $5,000 (86%)</div></div>
+      </div>
+      <div class="g21">
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--am)"></div>Hourly Spend — Today</div><canvas id="coc" height="150"></canvas></div>
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--pu)"></div>Spend by Model</div><canvas id="sdc" height="170"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct2"><div class="cd"></div>Token Efficiency — Cost per Successful Response</div>
+        <div id="cr"></div>
+      </div>
+    </div>
+
+    <!-- ══════════ ANOMALY ALERTS ══════════ -->
+    <div class="sec" id="s-al">
+      <div class="sh3">
+        <div><div class="stt">Anomaly Detection</div><div class="sst">Isolation Forest + threshold-based detection — 5 active rules</div></div>
+        <span class="bk br" style="font-size:10px;padding:4px 10px">3 ACTIVE</span>
+      </div>
+      <div class="g3" style="margin-bottom:12px">
+        <div class="card" style="border-left:4px solid var(--rd)"><div class="ct2"><div class="cd" style="background:var(--rd)"></div>Critical</div><div class="sv" style="color:var(--rd)">1</div><div class="sl">Requires immediate action</div></div>
+        <div class="card" style="border-left:4px solid var(--am)"><div class="ct2"><div class="cd" style="background:var(--am)"></div>Warning</div><div class="sv" style="color:var(--am)">2</div><div class="sl">Monitor closely</div></div>
+        <div class="card" style="border-left:4px solid var(--gr)"><div class="ct2"><div class="cd" style="background:var(--gr)"></div>Resolved 24h</div><div class="sv" style="color:var(--gr)">14</div><div class="sl">Auto-resolved</div></div>
+      </div>
+      <div class="g21">
+        <div class="card"><div class="ct2"><div class="cd" style="background:var(--rd)"></div>Active Alerts</div><div id="af"></div></div>
+        <div class="card">
+          <div class="ct2"><div class="cd"></div>Anomaly Score Timeline</div>
+          <canvas id="anc" height="170"></canvas>
+          <div class="dv"></div>
+          <div class="ct2"><div class="cd" style="background:var(--am)"></div>Detection Rules Active</div>
+          <div style="font-size:10px;color:var(--t2);line-height:2.2">
+            <div>✦ <span style="color:var(--cy);font-weight:600">Isolation Forest</span> contamination=0.05</div>
+            <div>✦ <span style="color:var(--cy);font-weight:600">Latency P95</span> &gt; 2× rolling baseline</div>
+            <div>✦ <span style="color:var(--am);font-weight:600">Error rate</span> &gt; 2% sustained 5 min</div>
+            <div>✦ <span style="color:var(--am);font-weight:600">Cost spike</span> &gt; 3× hourly average</div>
+            <div>✦ <span style="color:var(--gr);font-weight:600">Judge flatline</span> std dev &lt; 0.01</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /ct -->
+</div><!-- /mn2 -->
+
+<script>
+const R=(a,b)=>Math.random()*(b-a)+a;
+const G=id=>document.getElementById(id);
+const ttl={ov:'Platform Overview',mo:'Model Comparison',tr:'Trace Explorer',rc:'Root Cause Analysis',ju:'Judge Health',co:'Cost & Token Analytics',al:'Anomaly Detection'};
+let rcaDone=false, tf='all', selTrace=null;
+
+function go(id,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  G('s-'+id).classList.add('on'); el.classList.add('on');
+  G('pt').textContent=ttl[id];
+  setTimeout(dA,60);
+  if(id==='rc'&&!rcaDone){buildRCAChart();rcaDone=true;}
+}
+
+// Clock
+setInterval(()=>{G('clk').textContent=new Date().toUTCString().split(' ')[4]+' UTC';},1000);
+
+// Topbar tickers
+setInterval(()=>{
+  G('t1').textContent=Math.floor(R(2400,3200)).toLocaleString();
+  G('t2v').textContent=Math.floor(R(700,1100))+'ms';
+  G('t3v').textContent=R(0.2,0.8).toFixed(1)+'%';
+  G('t4v').textContent='$'+R(0.028,0.042).toFixed(3);
+},3000);
+
+// Mini charts
+function mkMini(id,col){
+  const el=G(id); if(!el)return;
+  for(let i=0;i<14;i++){const b=document.createElement('div');b.className='mb2';b.style.cssText=`height:${Math.floor(R(20,100))}%;background:${col};opacity:${0.3+(i/14)*0.7};border-radius:2px 2px 0 0`;el.appendChild(b);}
+}
+['mc1','mc2','mc3','mc4'].forEach((id,i)=>mkMini(id,['#0066FF','#E8720C','#DC2626','#16A34A'][i]));
+setInterval(()=>{
+  ['mc1','mc2','mc3','mc4'].forEach(id=>{
+    const el=G(id); if(!el)return;
+    const bs=el.querySelectorAll('.mb2');
+    for(let i=0;i<bs.length-1;i++)bs[i].style.height=bs[i+1].style.height;
+    bs[bs.length-1].style.height=Math.floor(R(20,100))+'%';
+  });
+},1500);
+
+// Service health
+G('svt').innerHTML=[{n:'llm-inference-gw',s:'healthy',u:'99.97%'},{n:'vector-retrieval',s:'healthy',u:'99.89%'},{n:'eval-judge-svc',s:'healthy',u:'100.0%'},{n:'trace-collector',s:'healthy',u:'99.99%'},{n:'cost-tracker',s:'degraded',u:'98.12%'}]
+.map(s=>`<tr><td style="font-weight:500">${s.n}</td><td><span class="bk ${s.s==='healthy'?'bg':'ba'}">${s.s.toUpperCase()}</span></td><td style="font-family:'JetBrains Mono',monospace">${s.u}</td></tr>`).join('');
+
+// Top models
+G('tmb').innerHTML=[['Claude Sonnet 4','#0066FF',68],['GPT-4o','#16A34A',42],['Llama 3.1 70B','#E8720C',88],['Mistral Large','#7C3AED',34]]
+.map(([n,c,v])=>`<div class="mr"><div class="mn3">${n}</div><div class="mt2"><div class="mf" style="width:${v}%;background:${c}">${v}%</div></div></div>`).join('');
+
+// Charts
+let od=Array.from({length:60},()=>Math.floor(R(1800,3400)));
+function dOv(){
+  const c=G('ovc'); if(!c)return;
+  const W=c.parentElement.clientWidth-32,H=120; c.width=W;c.height=H;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const mx=Math.max(...od),mn=Math.min(...od);
+  const pts=od.map((v,i)=>({x:(i/59)*(W-16)+8,y:H-16-((v-mn)/(mx-mn||1))*(H-28)}));
+  for(let i=0;i<4;i++){const y=14+i*(H-28)/3;ctx.strokeStyle='rgba(0,0,0,.05)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,102,255,.12)');g.addColorStop(1,'rgba(0,102,255,0)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,H-8);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,H-8);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<pts.length;i++){const m=(pts[i-1].x+pts[i].x)/2;ctx.bezierCurveTo(m,pts[i-1].y,m,pts[i].y,pts[i].x,pts[i].y);}
+  ctx.strokeStyle='#0066FF';ctx.lineWidth=2;ctx.stroke();
+}
+setInterval(()=>{od.shift();od.push(Math.floor(R(1800,3400)));dOv();},2000);
+
+function dDnt(id,data,colors,lbl,sublbl){
+  const c=G(id); if(!c)return;
+  const W=c.parentElement.clientWidth-32; c.width=W;
+  const H=c.height,cx=W/2,cy=H/2-5,r=Math.min(cx,cy)-8;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const tot=data.reduce((a,b)=>a+b,0); let sa=-Math.PI/2;
+  data.forEach((v,i)=>{const sl=(v/tot)*Math.PI*2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,sa,sa+sl);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();sa+=sl;});
+  ctx.beginPath();ctx.arc(cx,cy,r*.58,0,Math.PI*2);ctx.fillStyle='#FFFFFF';ctx.fill();
+  ctx.fillStyle=colors[0];ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lbl,cx,cy-5);
+  ctx.font='9px DM Sans';ctx.fillStyle='#8892AA';ctx.fillText(sublbl||'',cx,cy+9);
+}
+
+function dLC(){
+  const c=G('lcc'); if(!c)return;
+  const W=c.parentElement.clientWidth-32,H=170; c.width=W;c.height=H;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const cols=['#0066FF','#16A34A','#E8720C','#7C3AED'],p50=[420,780,380,560],p95=[847,1240,612,934],names=['Claude','GPT-4o','Llama','Mistral'],mx=1600;
+  const bW=(W-44)/(4*2+3);
+  for(let i=0;i<=4;i++){const y=12+(H-28)*(1-i/4);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(34,y);ctx.lineTo(W,y);ctx.stroke();ctx.fillStyle='#8892AA';ctx.font='7px JetBrains Mono';ctx.fillText((mx*i/4/1000).toFixed(1)+'s',2,y+3);}
+  [p50,p95].forEach((arr,vi)=>arr.forEach((v,i)=>{
+    const bh=(v/mx)*(H-40),bx=36+(i*(bW*2+6))+vi*bW,by=H-18-bh;
+    ctx.fillStyle=cols[i];ctx.globalAlpha=[0.4,1][vi];ctx.fillRect(bx,by,bW-2,bh);ctx.globalAlpha=1;
+  }));
+  names.forEach((n,i)=>{ctx.fillStyle='#4A5068';ctx.font='8px DM Sans';ctx.textAlign='center';ctx.fillText(n,36+i*(bW*2+6)+bW-1,H-4);});
+  ctx.fillStyle='#8892AA';ctx.font='8px DM Sans';ctx.textAlign='right';ctx.fillText('░ P50  ▓ P95',W,10);ctx.textAlign='left';
+}
+
+function dQC(){
+  const c=G('qcc'); if(!c)return;
+  const W=c.parentElement.clientWidth-32,H=170; c.width=W;c.height=H;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const vals=[0.91,0.89,0.78,0.84],cols=['#0066FF','#16A34A','#E8720C','#7C3AED'],names=['Claude','GPT-4o','Llama','Mistral'],bW=(W-44)/4;
+  for(let i=0;i<=5;i++){const y=12+(H-28)*(1-i/5);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(34,y);ctx.lineTo(W,y);ctx.stroke();ctx.fillStyle='#8892AA';ctx.font='7px JetBrains Mono';ctx.fillText((i/5).toFixed(1),2,y+3);}
+  vals.forEach((v,i)=>{
+    const bh=v*(H-40),bx=36+i*bW,by=H-18-bh;
+    const g=ctx.createLinearGradient(0,by,0,H-18);g.addColorStop(0,cols[i]);g.addColorStop(1,cols[i]+'33');
+    ctx.fillStyle=g;ctx.fillRect(bx+4,by,bW-10,bh);
+    ctx.fillStyle=cols[i];ctx.font='bold 9px JetBrains Mono';ctx.textAlign='center';ctx.fillText(v.toFixed(2),bx+bW/2,by-5);
+    ctx.fillStyle='#4A5068';ctx.font='8px DM Sans';ctx.fillText(names[i],bx+bW/2,H-4);
+  });ctx.textAlign='left';
+}
+
+function dDr(){
+  const c=G('drc'); if(!c)return;
+  const W=c.parentElement.clientWidth-32,H=80; c.width=W;c.height=H;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const pts=Array.from({length:50},(_,i)=>({x:(i/49)*(W-8)+4,y:28+Math.sin(i*.3)*10+(Math.random()-.5)*5}));
+  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(220,38,38,.4)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,16);ctx.lineTo(W,16);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(220,38,38,.08)';ctx.fillRect(0,0,W,16);
+  ctx.fillStyle='rgba(220,38,38,.6)';ctx.font='8px DM Sans';ctx.fillText('Drift threshold',W-85,12);
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.strokeStyle='#0066FF';ctx.lineWidth=1.5;ctx.stroke();
+}
+
+function dCC(){
+  const c=G('coc'); if(!c)return;
+  const W=c.parentElement.clientWidth-32,H=150; c.width=W;c.height=H;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const data=Array.from({length:14},()=>R(3,12));const mx=Math.max(...data);const bW=(W-36)/14;
+  for(let i=0;i<=4;i++){const y=8+(H-24)*(1-i/4);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(28,y);ctx.lineTo(W,y);ctx.stroke();ctx.fillStyle='#8892AA';ctx.font='7px JetBrains Mono';ctx.fillText('$'+Math.floor(mx*i/4),2,y+3);}
+  data.forEach((v,i)=>{
+    const bh=(v/mx)*(H-32);
+    const g=ctx.createLinearGradient(0,H-12-bh,0,H-12);g.addColorStop(0,'#E8720C');g.addColorStop(1,'rgba(232,114,12,.2)');
+    ctx.fillStyle=g;ctx.fillRect(30+i*bW+2,H-12-bh,bW-4,bh);
+    if(i%3===0){ctx.fillStyle='#8892AA';ctx.font='7px JetBrains Mono';ctx.textAlign='center';ctx.fillText(String(i).padStart(2,'0')+'h',30+i*bW+bW/2,H-2);}
+  });ctx.textAlign='left';
+}
+
+function buildRCAChart(){
+  const c=G('rca-chart'); if(!c)return;
+  const W=c.parentElement.clientWidth-32,H=140; c.width=W;c.height=H;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const pts=Array.from({length:60},(_,i)=>{
+    let v=0.3+Math.random()*0.2;
+    if(i>=15&&i<20)v=0.5+i*0.04;
+    if(i>=20&&i<35)v=1.4+Math.random()*0.3;
+    if(i>=35&&i<45)v=1.2-((i-35)*0.08)+Math.random()*0.1;
+    if(i>=45)v=0.4+Math.random()*0.2;
+    return{x:(i/59)*(W-8)+4,y:H-20-v*(H-40)/1.8};
+  });
+  ctx.strokeStyle='rgba(220,38,38,.3)';ctx.setLineDash([4,4]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H-20-(0.8*(H-40)/1.8));ctx.lineTo(W,H-20-(0.8*(H-40)/1.8));ctx.stroke();
+  ctx.setLineDash([]);ctx.fillStyle='rgba(220,38,38,.06)';ctx.fillRect(0,0,W,H-20-(0.8*(H-40)/1.8));
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(220,38,38,.15)');g.addColorStop(1,'rgba(0,102,255,.05)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,H-20);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,H-20);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.strokeStyle='#DC2626';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#DC2626';ctx.font='bold 8px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillText('▲ DEPLOY',pts[15].x,pts[15].y-8);
+  ctx.fillText('▼ PEAK',pts[28].x,pts[28].y-8);
+  ctx.fillStyle='#16A34A';ctx.fillText('▼ RECOVER',pts[45].x,pts[45].y-8);
+  ctx.textAlign='left';
+}
+
+function dAN(){
+  const c=G('anc'); if(!c)return;
+  const W=c.parentElement.clientWidth-32,H=170; c.width=W;c.height=H;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,W,H);
+  const pts=Array.from({length:60},(_,i)=>{let v=-.08-Math.random()*.18;if(i>40&&i<52)v=-.55-Math.random()*.28;return{x:(i/59)*(W-8)+4,y:H/2-v*(H-30)/1.2};});
+  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(220,38,38,.3)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(220,38,38,.04)';ctx.fillRect(0,0,W,H/2);
+  ctx.fillStyle='rgba(220,38,38,.5)';ctx.font='8px DM Sans';ctx.textAlign='right';ctx.fillText('Anomaly zone',W,H/2-5);ctx.textAlign='left';
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(220,38,38,.12)');g.addColorStop(1,'rgba(0,102,255,.04)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,H/2);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,H/2);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.strokeStyle='#E8720C';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#DC2626';ctx.font='bold 8px JetBrains Mono';ctx.textAlign='center';ctx.fillText('▼ ANOMALY',pts[46].x,pts[46].y-8);ctx.textAlign='left';
+}
+
+function dA(){
+  dOv();
+  dDnt('tdc',[58,24,12,6],['#0066FF','#16A34A','#E8720C','#7C3AED'],'42.1M','tokens');
+  dLC();dQC();dDr();dCC();
+  dDnt('sdc',[52,28,14,6],['#0066FF','#16A34A','#E8720C','#7C3AED'],'$142.8','today');
+  dAN();buildRCAChart();
+}
+
+// MODEL COMPARISON
+const mdat={
+  l:{v:['847ms','1,240ms','612ms','934ms'],l:'P95 Latency',c:['bg','ba','bg','bc'],t:['Best Quality','Higher Cost','Fastest','Balanced'],p:[72,88,55,66]},
+  q:{v:['0.91','0.89','0.78','0.84'],l:'Quality Score',c:['bg','bg','ba','bc'],t:['Top Ranked','Near Top','Average','Strong'],p:[91,89,78,84]},
+  c:{v:['$0.015','$0.015','$0.000','$0.012'],l:'Per 1K output tokens',c:['bc','br','bg','bc'],t:['Best Value','Premium','Free','Competitive'],p:[60,60,2,48]}
+};
+const mcols=['#0066FF','#16A34A','#E8720C','#7C3AED'];
+function setM(m,btn){
+  ['bl','bq','bc2'].forEach(id=>{const b=G(id);if(b){b.className='btn';}});
+  btn.className='btnp';
+  const d=mdat[m];
+  [0,1,2,3].forEach(i=>{
+    G('mv'+i).textContent=d.v[i];G('ml'+i).textContent=d.l;
+    G('mcx'+i).innerHTML=`<span class="bk ${d.c[i]}">${d.t[i]}</span>`;
+    const bar=G('mb'+i);bar.style.width=d.p[i]+'%';bar.style.background=mcols[i];
+  });
+}
+
+// TRACES
+const spanColors={entry:'#0066FF',prompt:'#16A34A',vector:'#7C3AED',llm:'#E8720C',eval:'#0891B2'};
+const svcs2=['llm-inference','vector-store','prompt-builder','eval-judge','api-gateway'];
+const ops2=['llm.inference','vector.search','embed.query','eval.score','prompt.format','cache.lookup'];
+
+function rId(){return Array.from({length:8},()=>Math.floor(Math.random()*16).toString(16)).join('');}
+
+function addTrace(){
+  const dur=Math.floor(R(90,4200));
+  const svc=svcs2[Math.floor(Math.random()*svcs2.length)];
+  const op=ops2[Math.floor(Math.random()*ops2.length)];
+  const isE=Math.random()<.04; const isS=dur>2000;
+  if(tf==='err'&&!isE)return; if(tf==='slow'&&!isS)return;
+  const s=G('ts'); if(!s)return;
+  const tid=rId();
+  const d=document.createElement('div');
+  d.className='trace-stream-row';
+  d.innerHTML=`
+    <div style="width:80px;font-family:'JetBrains Mono',monospace;font-size:9px;color:#0066FF">${tid}</div>
+    <div style="width:100px;font-size:10px;font-weight:500">${svc}</div>
+    <div style="flex:1;font-size:10px;color:#4A5068">${op}</div>
+    <div style="width:60px">${isE?'<span class="bk br">ERROR</span>':isS?'<span class="bk ba">SLOW</span>':'<span class="bk bg">OK</span>'}</div>
+    <div style="width:60px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:${isE?'#DC2626':isS?'#E8720C':'#16A34A'}">${dur}ms</div>`;
+  d.onclick=()=>showWaterfall(tid,dur,isE,isS,svc,op,d);
+  s.insertBefore(d,s.firstChild);
+  if(s.children.length>50)s.removeChild(s.lastChild);
+}
+
+function showWaterfall(tid,dur,isE,isS,svc,op,row){
+  // deselect previous
+  document.querySelectorAll('.trace-stream-row').forEach(r=>r.classList.remove('selected'));
+  row.classList.add('selected');
+
+  G('wf-tid').textContent=tid;
+  G('wf-status').innerHTML=isE?'<span class="bk br">ERROR</span>':isS?'<span class="bk ba">SLOW — exceeded 2s threshold</span>':'<span class="bk bg">OK</span>';
+  G('wf-summary').textContent=`Total duration: ${dur}ms · Service: ${svc} · Operation: ${op} · Spans: 5`;
+
+  const spans=[
+    {name:'Entry (http.request)',type:'entry',offset:0,dur:dur,color:spanColors.entry,label:'ENTRY'},
+    {name:'Prompt Build',type:'prompt',offset:2,dur:18,color:spanColors.prompt,label:'INFRA'},
+    {name:'Vector Search',type:'vector',offset:20,dur:Math.floor(dur*.18),color:spanColors.vector,label:'DATA'},
+    {name:'LLM Inference',type:'llm',offset:Math.floor(dur*.22),dur:Math.floor(dur*.68),color:spanColors.llm,label:'MODEL'},
+    {name:'Quality Eval',type:'eval',offset:Math.floor(dur*.91),dur:Math.floor(dur*.07),color:spanColors.eval,label:'EVAL'},
+  ];
+
+  G('wf-rows').innerHTML=spans.map(sp=>{
+    const pct=Math.max((sp.dur/dur)*100,1.5);
+    const offPct=(sp.offset/dur)*100;
+    const isWide=pct>15;
+    return`<div class="wf-row">
+      <div class="wf-label">
+        <div class="legend-dot" style="background:${sp.color};width:8px;height:8px;border-radius:2px;flex-shrink:0"></div>
+        <div class="wf-label-text">${sp.name}</div>
+      </div>
+      <div class="wf-track">
+        <div class="wf-bar" style="left:${offPct}%;width:${pct}%;background:${sp.color};color:#fff;opacity:0.9">
+          ${isWide?sp.dur+'ms':''}
+        </div>
+      </div>
+      <div class="wf-type"><span class="bk" style="background:${sp.color}22;color:${sp.color};border:1px solid ${sp.color}44">${sp.label}</span></div>
+      <div class="wf-dur">${sp.dur}ms</div>
+    </div>`;
+  }).join('');
+
+  // Build troubleshoot guide
+  const llmDur=spans[3].dur;
+  const vectorDur=spans[2].dur;
+  const llmPct=Math.round((llmDur/dur)*100);
+  const vectorPct=Math.round((vectorDur/dur)*100);
+
+  let steps=[];
+  if(isE){steps.push({icon:'🔴',title:'Error detected in this trace',desc:'One or more spans failed. Check the LLM Inference span first — if it shows a non-200 status code, the model API returned an error.',code:'ERROR span=llm.inference status=429 message="Rate limit exceeded"'});}
+  if(llmPct>60){steps.push({icon:'🟠',title:`LLM Inference is your bottleneck (${llmPct}% of total time)`,desc:`The model call took ${llmDur}ms out of ${dur}ms total. This is normal for complex queries but can be reduced by: (1) using a faster model for simple tasks, (2) enabling streaming so users see output sooner, (3) reducing prompt length.`,code:`span=llm.inference dur=${llmDur}ms tokens_in=842 tokens_out=156 model=claude-sonnet-4`});}
+  if(vectorPct>20){steps.push({icon:'🟣',title:`Vector Search taking ${vectorPct}% of time (${vectorDur}ms)`,desc:'Retrieval is slower than expected. Check your vector database index health. Consider caching frequent queries or reducing the number of chunks retrieved (top-k).',code:`span=vector.search dur=${vectorDur}ms top_k=10 similarity=0.87`});}
+  if(isS&&!isE){steps.push({icon:'⚠️',title:'Total request exceeds 2-second SLA',desc:`This trace took ${dur}ms which breaches your 2,000ms threshold. Look at the two widest bars in the waterfall above — those are your optimisation targets. No errors occurred so this is a performance issue, not a failure.`,code:`trace_id=${tid} total=${dur}ms sla=2000ms breach=YES`});}
+  if(!isE&&!isS){steps.push({icon:'✅',title:'This trace is healthy',desc:`All spans completed successfully in ${dur}ms, within your 2-second SLA. LLM inference at ${llmPct}% is within normal range. No action required.`,code:`trace_id=${tid} status=OK all_spans=PASS`});}
+
+  G('ts-guide').innerHTML=steps.map(s=>`
+    <div class="ts-step">
+      <div class="ts-num" style="background:${s.icon==='✅'?'#16A34A':s.icon==='⚠️'?'#E8720C':s.icon==='🔴'?'#DC2626':'#7C3AED'}">${s.icon==='✅'?'✓':s.icon==='⚠️'?'!':'!'}</div>
+      <div class="ts-content">
+        <div class="ts-title">${s.title}</div>
+        <div class="ts-desc">${s.desc}</div>
+        <div class="ts-code">${s.code}</div>
+      </div>
+    </div>`).join('');
+
+  G('wf-panel').style.display='block';
+  G('wf-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function sf2(f,btn){
+  tf=f;
+  ['fa','fe','fs'].forEach(id=>{const b=G(id);if(b)b.className='btn';});
+  btn.className='btnp';
+}
+setInterval(addTrace,900);
+
+// LOGS
+const lgT=[
+  {lv:'ERROR',c:'#DC2626',bg:'#FFF5F5',m:['Token limit exceeded: 4096 > 4000','LLM timeout after 30s','Rate limit hit: anthropic/claude-sonnet-4','Parse failure: invalid JSON from judge']},
+  {lv:'WARN',c:'#E8720C',bg:'#FFFBF0',m:['Slow retrieval: 1847ms (threshold: 500ms)','Judge variance spike: 0.12 (threshold: 0.05)','Retry attempt 2/3 for trace-0x4a2f','Memory pressure: 78% utilization']},
+  {lv:'INFO',c:'#0066FF',bg:'#F0F6FF',m:['Trace sampled (tail-sampling 5%)','Calibration passed: 94.2% accuracy','Cost checkpoint: $142.80 today','New deployment: v2.4.1 detected']}
+];
+function addLog(){
+  const s=G('ls'); if(!s)return;
+  const t=lgT[Math.floor(Math.random()*lgT.length)];
+  const m=t.m[Math.floor(Math.random()*t.m.length)];
+  const ts=new Date().toTimeString().split(' ')[0];
+  const d=document.createElement('div'); d.className='ll';
+  d.style.background=t.bg;
+  d.innerHTML=`<span style="color:#8892AA;margin-right:8px;font-size:8px">${ts}</span><span style="color:${t.c};font-weight:600;margin-right:8px;font-size:8px">${t.lv}</span><span style="color:#4A5068;font-size:9px">${m}</span>`;
+  s.insertBefore(d,s.firstChild);
+  if(s.children.length>35)s.removeChild(s.lastChild);
+}
+setInterval(addLog,1400);
+
+// RCA trigger animation
+function trigRCA(){
+  const steps=document.querySelectorAll('.rca-step');
+  steps.forEach((s,i)=>{
+    s.style.opacity='0.3';
+    setTimeout(()=>{s.style.opacity='1';s.style.transition='opacity .4s ease';},i*400);
+  });
+}
+
+// JUDGE
+setInterval(()=>{
+  ['f','r','c'].forEach((k,i)=>{
+    const v=[(0.85+Math.random()*.1),(0.88+Math.random()*.08),(0.78+Math.random()*.1)][i].toFixed(2);
+    const bar=G('jd'+k);const val=G('jv'+k);
+    if(bar)bar.style.width=(parseFloat(v)*100).toFixed(0)+'%';
+    if(val)val.textContent=v;
+  });
+  const jc=G('jc');if(jc)jc.textContent=(90+Math.random()*8).toFixed(1)+'%';
+  dDr();
+},4500);
+
+function rCons(){
+  const tb=G('ctb'); if(!tb)return;
+  tb.innerHTML=Array.from({length:5},(_,i)=>{
+    const cl=(0.82+Math.random()*.14).toFixed(2),gp=(0.78+Math.random()*.18).toFixed(2);
+    const sp=Math.abs(parseFloat(cl)-parseFloat(gp)).toFixed(2);
+    return`<tr>
+      <td style="font-family:'JetBrains Mono',monospace;color:#0066FF">S${String(i+1).padStart(3,'0')}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${cl}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${gp}</td>
+      <td style="font-family:'JetBrains Mono',monospace;color:${parseFloat(sp)>.2?'#DC2626':parseFloat(sp)>.1?'#E8720C':'#16A34A'}">${sp}</td>
+      <td><span class="bk ${parseFloat(sp)>.2?'br':parseFloat(sp)>.1?'ba':'bg'}">${parseFloat(sp)>.2?'DISAGREE':parseFloat(sp)>.1?'REVIEW':'AGREE'}</span></td>
+    </tr>`;
+  }).join('');
+}
+rCons();setInterval(rCons,5000);
+
+function runCal(btn){
+  btn.textContent='⟳ Running...';btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='✓ Passed 94.2%';btn.style.background='#16A34A';btn.style.borderColor='#16A34A';
+    setTimeout(()=>{btn.textContent='▶ Run Calibration';btn.disabled=false;btn.style.background='';btn.style.borderColor='';},3000);
+  },2000);
+}
+
+// COST ROWS
+G('cr').innerHTML=[
+  {m:'claude-sonnet-4',c:'#0066FF',t:'24.1M',p:'$36.20',e:'$0.0015'},
+  {m:'gpt-4o',c:'#16A34A',t:'12.4M',p:'$74.40',e:'$0.0060'},
+  {m:'llama-3.1-70b',c:'#E8720C',t:'5.6M',p:'$0.00',e:'$0.0000'},
+  {m:'mistral-large',c:'#7C3AED',t:'0.8M',p:'$9.60',e:'$0.0048'},
+].map(d=>`<div style="display:flex;gap:10px;padding:9px 10px;border-bottom:1px solid #DDE2EF;align-items:center">
+  <div style="flex:1;font-weight:600;color:${d.c}">${d.m}</div>
+  <div style="width:60px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:#4A5068">${d.t}</div>
+  <div style="width:65px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#E8720C">${d.p}</div>
+  <div style="width:90px;text-align:right"><span class="bk bc">${d.e}/resp</span></div>
+</div>`).join('');
+
+// ALERTS
+G('af').innerHTML=[
+  {t:'crit',icon:'🔴',ti:'Latency Spike — llm-inference-gateway',desc:'P95 latency hit 8,400ms (threshold 3,000ms). Anomaly score -0.82. Root cause: thundering herd from batch-processor v2.3.8 deploy.',time:'14:23:41 UTC · 8m 14s ago',sev:'P1 CRITICAL',sc:'br'},
+  {t:'warn',icon:'🟡',ti:'Judge Score Drift — faithfulness dimension',desc:'KS-test p-value 0.018 (<0.05). Faithfulness mean shifted from 0.88 → 0.74 over last 500 evaluations.',time:'13:47:12 UTC · 44m ago',sev:'P2 WARNING',sc:'ba'},
+  {t:'warn',icon:'🟡',ti:'Cost Spike — gpt-4o service',desc:'Hourly spend $14.20 vs baseline $4.80 (2.96×). Traced to 3 large-context requests (64K tokens each).',time:'13:12:08 UTC · 1h 19m ago',sev:'P3 WARNING',sc:'ba'},
+].map(a=>`<div class="alert-item ${a.t==='crit'?'a-crit':'a-warn'}">
+  <div style="font-size:18px;margin-top:1px">${a.icon}</div>
+  <div style="flex:1">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:${a.t==='crit'?'#DC2626':'#E8720C'};margin-bottom:3px">${a.ti}</div>
+    <div style="font-size:10px;color:#4A5068;line-height:1.6">${a.desc}</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:#8892AA;margin-top:3px">${a.time}</div>
+  </div>
+  <div>
+    <span class="bk ${a.sc}">${a.sev}</span>
+    <div style="margin-top:6px;display:flex;gap:4px">
+      <button class="btn" style="padding:3px 7px;font-size:9px" onclick="this.closest('.alert-item').style.opacity='.4';this.textContent='✓ ACK'">ACK</button>
+      <button class="btn" style="padding:3px 7px;font-size:9px" onclick="go('rc',document.querySelectorAll('.ni')[3])">RCA ⚡</button>
+    </div>
+  </div>
+</div>`).join('');
+
+// INIT
+setTimeout(()=>{
+  dA();
+  for(let i=0;i<12;i++)addTrace();
+  for(let i=0;i<6;i++)addLog();
+},100);
+setInterval(dA,5000);
+window.addEventListener('resize',dA);
+</script>
+</body>
+</html>
